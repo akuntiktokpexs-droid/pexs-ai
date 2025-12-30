@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>PEXS AI Online</title>
+
+<style>
+body{
+  margin:0;
+  background:#0b0b0b;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:white;
+}
+.app{
+  width:100%;
+  max-width:420px;
+  height:600px;
+  background:#111;
+  border-radius:16px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.header{
+  padding:14px;
+  text-align:center;
+  font-weight:bold;
+  background:linear-gradient(45deg,#00ffe1,#00b3ff);
+  color:black;
+}
+.chat{
+  flex:1;
+  padding:10px;
+  overflow-y:auto;
+}
+.msg{
+  margin:6px 0;
+  padding:8px 12px;
+  border-radius:12px;
+  max-width:85%;
+  white-space:pre-wrap;
+}
+.user{
+  background:#00ffe1;
+  color:black;
+  margin-left:auto;
+}
+.ai{
+  background:#333;
+}
+input{
+  width:100%;
+  padding:14px;
+  border:none;
+  outline:none;
+  background:#111;
+  color:white;
+  font-size:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <div class="header">🤖 PEXS AI</div>
+  <div class="chat" id="chat"></div>
+  <input id="text" placeholder="Ketik lalu tekan Enter...">
+</div>
+
+<script>
+const HF_TOKEN = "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";
+
+const API_URL =
+"https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2";
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("text");
+
+function add(text,type){
+  const d=document.createElement("div");
+  d.className="msg "+type;
+  d.textContent=text;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+add("Halo 👋 Aku PEXS AI. Aku siap membalas otomatis.","ai");
+
+input.addEventListener("keydown", async e=>{
+  if(e.key==="Enter"){
+    const t=input.value.trim();
+    if(!t) return;
+
+    add(t,"user");
+    input.value="";
+    add("PEXS AI sedang membalas...","ai");
+
+    try{
+      const res = await fetch(API_URL,{
+        method:"POST",
+        headers:{
+          "Authorization":"Bearer "+HF_TOKEN,
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          inputs:`Kamu adalah PEXS AI, AI serba bisa.\nUser: ${t}\nPEXS AI:`
+        })
+      });
+
+      const data = await res.json();
+      chat.lastChild.remove();
+
+      const reply =
+        data[0]?.generated_text?.split("PEXS AI:").pop()
+        || "Tidak ada jawaban.";
+
+      add(reply.trim(),"ai");
+
+    }catch{
+      chat.lastChild.remove();
+      add("Gagal koneksi ❌","ai");
+    }
+  }
+});
+</script>
+
+</body>
+</html>
